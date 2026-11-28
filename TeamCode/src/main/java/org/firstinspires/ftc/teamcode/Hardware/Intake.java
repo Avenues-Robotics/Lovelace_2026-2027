@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode.Hardware;
 
 //These are imports, they let us use certain commands
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.CRServoImpl;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 
@@ -13,6 +16,8 @@ and maps it to controls) can access each of the subsystems and run them when nee
 public class Intake{
 
     private DcMotor intake; //defining our intake variable
+    private CRServo RServo;
+    private CRServo LServo;
     private enum IntakeState { //Our list of states Intake can be in
         IN,
         OUT,
@@ -29,8 +34,11 @@ public class Intake{
         // HardwareMap through it allows the intake to initalize it's own motors without needing
         // to extend linearOpMode, which is the OpMode's job
        intake = hardwareMap.get(DcMotor.class, "intake");
+       RServo = hardwareMap.get(CRServo.class, "RServo");
+       LServo = hardwareMap.get(CRServo.class, "LServo");
+
        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-       //intake.setDirection(DcMotorSimple.Direction.REVERSE); IF NEEDED
+       LServo.setDirection(DcMotorSimple.Direction.REVERSE);
         state = IntakeState.IDLE; //setting the state so it always starts idle when initialized
    }
 
@@ -47,14 +55,20 @@ public class Intake{
         switch (state) { //Check state
             case IDLE: // if state is IDLE
                 intake.setPower(0); //intake motor is off
+                RServo.setPower(0);
+                LServo.setPower(0);
                 break;
 
             case IN: // If state is IN
-                intake.setPower(SystemValues.intakeSpeed); //intake motor is on
+                intake.setPower(1); //intake motor is on
+                RServo.setPower(1);
+                LServo.setPower(1);
                 break;
 
             case OUT: // if state is OUT
-                intake.setPower(SystemValues.outTakeSpeed); //intake motor is on (backwards)
+                intake.setPower(-1); //intake motor is on (backwards)
+                RServo.setPower(-1);
+                LServo.setPower(-1);
                 break;
             //TODO: determine intakeSpeed and clearing in testing
 

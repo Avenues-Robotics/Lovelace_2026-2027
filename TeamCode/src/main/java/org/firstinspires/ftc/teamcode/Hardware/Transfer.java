@@ -30,17 +30,15 @@ public class Transfer{
         // to extend linearOpMode, which is the OpMode's job
         transfer = hardwareMap.get(DcMotor.class, "transfer");
         transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        //transfer.setDirection(DcMotorSimple.Direction.REVERSE); IF NEEDED
+        //transfer.setDirection(DcMotor.Direction.REVERSE);
         state = TransferState.IDLE; //setting the state so it always starts idle when initialized
     }
 
     //State setter methods
     public void in(){state = TransferState.IN;}
-    public void out(){
-        state =TransferState.OUT;
+    public void out(){state =TransferState.OUT;
     }
-    public void idle(){
-        state = TransferState.IDLE;
+    public void idle(){state = TransferState.IDLE;
     }
 
     public void update(){ //changes state based on most recent input
@@ -50,7 +48,7 @@ public class Transfer{
                 break;
 
             case IN: // If state is IN
-                transfer.setPower(SystemValues.transferSpeed);
+                transfer.setPower(SystemValues.Transfer.transferSpeed);
                 break;
 
             case OUT: // if state is OUT

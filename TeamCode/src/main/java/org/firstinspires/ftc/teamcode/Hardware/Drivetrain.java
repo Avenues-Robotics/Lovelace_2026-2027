@@ -1,12 +1,17 @@
 package org.firstinspires.ftc.teamcode.Hardware;
 
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import com.qualcomm.robotcore.util.Range;
+
+import org.firstinspires.ftc.teamcode.Utilities.Aiming;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class Drivetrain{
 
@@ -22,13 +27,19 @@ public class Drivetrain{
 
     private double r; //Variable that stores joystick movement/direction
     private double v1, v2, v3, v4;
+    private double rotationPower;
 
-    private enum driveState {
-        MANUAL,
-        AIMING,
-    }
+    Follower follower;
 
-    private driveState state;
+    public Pose robotPose;
+
+
+
+    private Aiming aiming;
+
+
+
+
 
     public Drivetrain(HardwareMap hardwareMap){
             //Mapping motor variables to configured motors
@@ -38,15 +49,21 @@ public class Drivetrain{
             FR = hardwareMap.get(DcMotor.class, "FR");
 
             //motor settings
+            FL.setDirection(DcMotorSimple.Direction.REVERSE);
             BL.setDirection(DcMotorSimple.Direction.REVERSE);
+            FR.setDirection(DcMotorSimple.Direction.REVERSE);
             BR.setDirection(DcMotorSimple.Direction.REVERSE);
+
 
             BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             FR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             BL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             FL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-            state = driveState.MANUAL;
+            follower = Constants.create(hardwareMap);
+
+            aiming = new Aiming();
+            robotPose = follower.pose();
 
     }
 
@@ -56,33 +73,65 @@ public class Drivetrain{
 
             //TeleOp drivetrain/movement calculations using joystick controls
             r = Math.hypot(-left_stick_y, left_stick_x);
-            double robotAngle = Math.atan2(left_stick_x, -left_stick_y) - Math.PI / 4;
-            v4 = r * Math.cos(robotAngle) - right_stick_x;
-            v3 = r * Math.sin(robotAngle) - right_stick_x;
-            v2 = r * Math.sin(robotAngle) + right_stick_x;
-            v1 = r * Math.cos(robotAngle) + right_stick_x;
+            double robotAngle = Math.atan2(-left_stick_y, left_stick_x) - Math.PI / 4;
+            double rightX = -right_stick_x;
+            final double v4 = r * Math.cos(robotAngle) + rightX;
+            final double v3 = r * Math.sin(robotAngle) - rightX; //might have to change based on which ones
+            final double v2 = r * Math.sin(robotAngle) + rightX; //were forward/backward last year, which was fr
+            final double v1 = r * Math.cos(robotAngle) - rightX;
+
+            BR.setPower(Range.clip(-v4, -1D, 1D));
+            BL.setPower(Range.clip(-v3, -1D, 1D));
+            FR.setPower(Range.clip(-v2, -1D, 1D));
+            FL.setPower(Range.clip(-v1, -1D, 1D));
 
         }
 
-        public void update(){
-            switch (state) {
-                case MANUAL:
-                    BR.setPower(Range.clip(-v4, -1D, 1D));
-                    BL.setPower(Range.clip(-v3, -1D, 1D));
-                    FR.setPower(Range.clip(-v2, -1D, 1D));
-                    FL.setPower(Range.clip(-v1, -1D, 1D));
-                    break;
+//INDIVIDUAL WHEEL TESTING IF NEEDED
+        /*
+        public void y(){
+            FL.setPower(.5);
+        }
+        public void a(){
+            BR.setPower(.5);
+        }
+        public void b(){
+            FR.setPower(.5);
+        }
+        public void x(){
+            BL.setPower(.5);
+        }
+        public void off(){
+            FL.setPower(0);
+            BL.setPower(0);
+            FR.setPower(0);
+            BR.setPower(0);
+        }
 
-                case AIMING: //calculations are run in aiming class
-                    /*
-                    rotationPower = aimingPID(aiming.getError());
-                    BR.setPower(rotationPower);
-                    BL.setPower(-rotationPower);
-                    FR.setPower(rotationPower);
-                    FL.setPower(-rotationPower);
-                    */
-                    break;
-                    }
-            }
+
+ */
+        public double getX(){
+            return robotPose.x();
+        }
+        public double getY(){
+            return robotPose.y();
+      }
+
+
+      public void aim(){
+          rotationPower = aiming.getPower(robotPose.x(), robotPose.y());
+
+          //calculations are run in aiming class
+          BR.setPower(rotationPower);
+          BL.setPower(-rotationPower);
+          FR.setPower(rotationPower);
+          FL.setPower(-rotationPower);
+        }
+
+
+        public void update(){
+            follower.update();
+            robotPose = follower.pose();
+        }
 
     }

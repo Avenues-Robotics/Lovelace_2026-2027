@@ -22,12 +22,16 @@ public class PIDF {
 
 
 
-    public void PIDF(double kP, Ki, Kd, Kf){
+    public PIDF(double kP,double kI,double kD,double kF){
         this.kP = kP;
         this.kI = kI;
         this.kD = kD;
         this.kF = kF;
     }
+
+
+
+
 
     public double getPower(double currentValue){
         double error = target - currentValue;

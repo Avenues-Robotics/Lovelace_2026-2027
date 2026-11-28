@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Utilities.PIDF;
 
-public class Launcher{
+public class Shooter {
 
     private DcMotorEx flywheel;
     private enum LauncherState {
@@ -23,18 +23,18 @@ public class Launcher{
     PIDF shooterPIDF;
 
 
-    public Launcher(HardwareMap hardwareMap){
+    public Shooter(HardwareMap hardwareMap){
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         flywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-        //flywheel.setDirection(DcMotorEx.Direction.REVERSE); IF NEEDED
+        flywheel.setDirection(DcMotorEx.Direction.REVERSE);
         state = LauncherState.IDLE; //setting the state so it always starts idle when initialized
-        shooterPIDF = new PIDF(SystemValues.shooter.P, SystemValues.shooter.I, SystemValues.shooter.D, SystemValues.shooter.F);
+        //shooterPIDF = new PIDF(SystemValues.shooter.P, SystemValues.shooter.I, SystemValues.shooter.D, SystemValues.shooter.F);
 
     }
 
     //State setter methods
     public void normal(){
-        state = LauncherState.IDLE;}
+        state = LauncherState.NORMAL;}
     public void reverse(){
         state = LauncherState.REVERSE;
     }
@@ -49,11 +49,13 @@ public class Launcher{
                 break;
 
             case NORMAL:
-                flywheel.setPower(shooterPIDF.getPower(currentV));
+                //flywheel.setPower(shooterPIDF.getPower(currentV));
+                flywheel.setPower(.5); //FOR TESTING ON SAT
                 break;
 
             case REVERSE:
-                flywheel.setPower(SystemValues.shooter.clearingSoeed);
+                //flywheel.setPower(SystemValues.shooter.clearingSpeed);
+                flywheel.setPower(-1); //FOR TESTING ON SAT
                 break;
             //TODO: determine clearing speed in testing
 
