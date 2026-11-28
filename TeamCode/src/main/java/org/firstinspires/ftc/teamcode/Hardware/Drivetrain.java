@@ -26,15 +26,10 @@ public class Drivetrain{
     private DcMotorEx perp; //perpendicular deadwheel
 
     private double r; //Variable that stores joystick movement/direction
-    private double v1, v2, v3, v4;
     private double rotationPower;
 
     Follower follower;
-
     public Pose robotPose;
-
-
-
     private Aiming aiming;
 
 
@@ -64,6 +59,8 @@ public class Drivetrain{
 
             aiming = new Aiming();
             robotPose = follower.pose();
+
+
 
     }
 
@@ -113,14 +110,20 @@ public class Drivetrain{
         public double getX(){
             return robotPose.x();
         }
+
         public double getY(){
             return robotPose.y();
-      }
+        }
+
+        public void setPose(Pose pose) {
+           follower.setPose(pose);
+           follower.update();
+           robotPose = follower.pose();
+        }
 
 
       public void aim(){
           rotationPower = aiming.getPower(robotPose.x(), robotPose.y());
-
           //calculations are run in aiming class
           BR.setPower(rotationPower);
           BL.setPower(-rotationPower);

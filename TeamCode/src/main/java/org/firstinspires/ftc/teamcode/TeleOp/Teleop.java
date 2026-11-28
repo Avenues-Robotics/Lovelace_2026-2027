@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.Hardware.Intake;
 import org.firstinspires.ftc.teamcode.Hardware.Shooter;
 import org.firstinspires.ftc.teamcode.Hardware.Transfer;
 import org.firstinspires.ftc.teamcode.Utilities.Aiming;
+import org.firstinspires.ftc.teamcode.Utilities.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
@@ -33,7 +34,7 @@ public class Teleop extends LinearOpMode {
     private OpDriveState drivestate = OpDriveState.MANUAL;
 
     //creating subsystem variables that we can control (just like the motors in the subsystems!)
-    public Drivetrain drivetrain;
+    Drivetrain drivetrain;
     Intake intake;
     Transfer transfer;
     Shooter shooter;
@@ -47,6 +48,9 @@ public class Teleop extends LinearOpMode {
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
         transfer = new Transfer(hardwareMap);
+
+        drivetrain.setPose(OpModeStorage.autonomousEndPose);   // carry over from auto
+
 
 
 
@@ -85,6 +89,10 @@ public class Teleop extends LinearOpMode {
             if (gamepad1.rightTriggerWasPressed()) { //firing trigger
                 state = OpState.FIRING;
             }
+
+            if(gamepad1.dpad_down){
+                drivetrain.setPose(new Pose(8, 32, Math.toRadians(180)));
+            }
 /*
             if (gamepad1.x) { //firing (stop)
                 state = OpState.IDLE;
@@ -102,7 +110,7 @@ public class Teleop extends LinearOpMode {
                 drivetrain.a();
             }
             if (gamepad1.y) {
-                drivetrain.y();
+                drivetrain.y(); // ezra's bf loves her very much
             }
             if (gamepad1.b) {
                 drivetrain.b();
@@ -155,7 +163,7 @@ public class Teleop extends LinearOpMode {
 
                 case FIRING:
                     intake.in();
-                    transfer.in();
+                    transfer.in(); // ezra likes kiwis
                     shooter.normal();
                     //gate.open();
 
@@ -176,3 +184,9 @@ public class Teleop extends LinearOpMode {
         }
     }
 }
+
+
+
+
+
+// if ezra was a bird shed be a pigeon
