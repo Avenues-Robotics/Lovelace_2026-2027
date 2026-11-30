@@ -27,10 +27,29 @@ public class Shooter {
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         flywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         flywheel.setDirection(DcMotorEx.Direction.REVERSE);
+        flywheel.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         state = LauncherState.IDLE; //setting the state so it always starts idle when initialized
         //shooterPIDF = new PIDF(SystemValues.shooter.P, SystemValues.shooter.I, SystemValues.shooter.D, SystemValues.shooter.F);
 
     }
+
+    public double getCurrentV(){
+        return currentV;
+    }
+    public double getTargetV(){
+        return targetV;
+    }
+    public double getCurrentFlyPos(){
+        return flywheel.getCurrentPosition();
+    }
+
+    public double setTargetV(double velocity){
+        targetV = velocity;
+        return targetV;
+    }
+    public String getStateName() { return state.toString(); }
+    public double getPower() { return flywheel.getPower(); }
 
     //State setter methods
     public void normal(){
@@ -50,12 +69,12 @@ public class Shooter {
 
             case NORMAL:
                 //flywheel.setPower(shooterPIDF.getPower(currentV));
-                flywheel.setPower(.5); //FOR TESTING ON SAT
+                flywheel.setVelocity(targetV);
                 break;
 
             case REVERSE:
                 //flywheel.setPower(SystemValues.shooter.clearingSpeed);
-                flywheel.setPower(-1); //FOR TESTING ON SAT
+                flywheel.setVelocity(-1100); //FOR TESTING ON SAT
                 break;
             //TODO: determine clearing speed in testing
 

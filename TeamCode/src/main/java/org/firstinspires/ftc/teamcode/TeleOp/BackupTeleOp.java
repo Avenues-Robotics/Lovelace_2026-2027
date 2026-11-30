@@ -1,3 +1,4 @@
+/*
 package org.firstinspires.ftc.teamcode.TeleOp;
 
 import com.pedropathing.follower.Follower;
@@ -81,13 +82,13 @@ public class BackupTeleOp extends LinearOpMode {
             if (gamepad1.rightTriggerWasPressed()) { //firing trigger
                 state = OpState.FIRING;
             }
-/*
+
             if (gamepad1.x) { //firing (stop)
                 state = OpState.IDLE;
             }
 
 
- */
+
             if (gamepad1.x) {
                 drivetrain.x();
             }
@@ -103,7 +104,7 @@ public class BackupTeleOp extends LinearOpMode {
             if(gamepad1.dpad_down){
                 drivetrain.off();
             }
-/*
+
             boolean driverOverride =
                     Math.abs(gamepad1.left_stick_x) > 0.1 ||
                             Math.abs(gamepad1.left_stick_y) > 0.1 ||
@@ -114,7 +115,7 @@ public class BackupTeleOp extends LinearOpMode {
             }
 
 
- */
+
 
             switch(drivestate){
                 case MANUAL:
@@ -169,3 +170,5 @@ public class BackupTeleOp extends LinearOpMode {
         }
     }
 }
+
+*/

@@ -8,10 +8,7 @@ import org.firstinspires.ftc.teamcode.Hardware.Drivetrain;
 import org.firstinspires.ftc.teamcode.Hardware.Intake;
 import org.firstinspires.ftc.teamcode.Hardware.Shooter;
 import org.firstinspires.ftc.teamcode.Hardware.Transfer;
-import org.firstinspires.ftc.teamcode.Utilities.Aiming;
 import org.firstinspires.ftc.teamcode.Utilities.OpModeStorage;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
-import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 
 
@@ -49,7 +46,7 @@ public class Teleop extends LinearOpMode {
         shooter = new Shooter(hardwareMap);
         transfer = new Transfer(hardwareMap);
 
-        drivetrain.setPose(OpModeStorage.autonomousEndPose);   // carry over from auto
+        //drivetrain.setPose(OpModeStorage.autonomousEndPose);   // carry over from auto
 
 
 
@@ -57,8 +54,6 @@ public class Teleop extends LinearOpMode {
         waitForStart();
         while (opModeIsActive()) {//While the code is running...
 
-            //drivetrain movement
-           // drivetrain.drive(gamepad1.left_stick_x, gamepad1.left_stick_y, gamepad1.right_stick_x);
 
             //TODO: ensure joysticks override aiming mechanism in testing
             if (gamepad1.leftTriggerWasPressed()) { //aiming button
@@ -86,20 +81,22 @@ public class Teleop extends LinearOpMode {
                 }
             }
 
-            if (gamepad1.rightTriggerWasPressed()) { //firing trigger
-                state = OpState.FIRING;
+            if (gamepad1.xWasPressed()) { //firing
+                if (state == OpState.FIRING){
+                    state = OpState.IDLE;
+                }
+                else{
+                    state = OpState.FIRING;
+                }
             }
 
-            if(gamepad1.dpad_down){
-                drivetrain.setPose(new Pose(8, 32, Math.toRadians(180)));
-            }
-/*
-            if (gamepad1.x) { //firing (stop)
+
+            if (gamepad1.a) { //all subsystems off except flywheel
                 state = OpState.IDLE;
             }
 
 
- */
+
 
             //MORE DRIVETRAIN TESTING
             /*
@@ -135,7 +132,7 @@ public class Teleop extends LinearOpMode {
                     drivetrain.drive(gamepad1.left_stick_x, gamepad1.left_stick_y, gamepad1.right_stick_x);
                     break;
                 case AIMING:
-                    drivetrain.aim();
+                    //drivetrain.aim();
                     break;
             }
             switch (state) {
@@ -177,9 +174,6 @@ public class Teleop extends LinearOpMode {
             drivetrain.update();
             //gate.update();
             telemetry.addData("Current state", state);
-            telemetry.addData("Robot X", drivetrain.getX());
-            telemetry.addData("Robot Y", drivetrain.getY());
-            telemetry.addData("Robot Heading", Math.toDegrees(drivetrain.robotPose.heading()));
             telemetry.update();
         }
     }
@@ -189,4 +183,3 @@ public class Teleop extends LinearOpMode {
 
 
 
-// if ezra was a bird shed be a pigeon

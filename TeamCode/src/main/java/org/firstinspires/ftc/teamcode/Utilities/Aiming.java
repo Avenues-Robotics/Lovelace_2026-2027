@@ -15,10 +15,10 @@ public class Aiming {
 public Aiming(){
 
     aimingPID = new PIDF(
-            SystemValues.Drivetrain.kP,
-            SystemValues.Drivetrain.kI,
-            SystemValues.Drivetrain.kD,
-            SystemValues.Drivetrain.kF);
+            1,
+            1,
+            1,
+            1);
 
 
     aimingPID.setTarget(0);

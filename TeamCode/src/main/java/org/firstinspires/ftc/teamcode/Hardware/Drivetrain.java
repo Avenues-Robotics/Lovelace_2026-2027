@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Hardware;
 
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -29,8 +30,8 @@ public class Drivetrain{
     private double rotationPower;
 
     Follower follower;
-    public Pose robotPose;
-    private Aiming aiming;
+    Pose robotPose;
+   private Aiming aiming;
 
 
 
@@ -55,10 +56,10 @@ public class Drivetrain{
             BL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             FL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-            follower = Constants.create(hardwareMap);
+            //follower = Constants.create(hardwareMap);
 
-            aiming = new Aiming();
-            robotPose = follower.pose();
+           // aiming = new Aiming();
+            //robotPose = follower.pose();
 
 
 
@@ -66,6 +67,7 @@ public class Drivetrain{
 
         //Drive method does the calculations for what power to set to the motors using joystick
         //input
+
         public void drive(double left_stick_x, double left_stick_y, double right_stick_x) {
 
             //TeleOp drivetrain/movement calculations using joystick controls
@@ -105,8 +107,8 @@ public class Drivetrain{
             BR.setPower(0);
         }
 
+*/
 
- */
         public double getX(){
             return robotPose.x();
         }
@@ -122,14 +124,19 @@ public class Drivetrain{
         }
 
 
+
       public void aim(){
-          rotationPower = aiming.getPower(robotPose.x(), robotPose.y());
+          //rotationPower = aiming.getPower(robotPose.x(), robotPose.y());
           //calculations are run in aiming class
           BR.setPower(rotationPower);
           BL.setPower(-rotationPower);
           FR.setPower(rotationPower);
           FL.setPower(-rotationPower);
         }
+
+
+
+
 
 
         public void update(){
