@@ -2,7 +2,7 @@
 package org.firstinspires.ftc.teamcode.TeleOp;
 
 import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.config.Config;
+
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -10,13 +10,13 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Hardware.Drivetrain2;
 import org.firstinspires.ftc.teamcode.Hardware.Intake;
 import org.firstinspires.ftc.teamcode.Hardware.Shooter;
+import org.firstinspires.ftc.teamcode.Hardware.ShooterConfig;
 import org.firstinspires.ftc.teamcode.Hardware.Transfer;
 
 
 //REMOVE ALL REFRENCES TO POSES OR FOLLOWER IN DRIVETRAIN CLASS
-@Config
 @TeleOp
-public class BackupTeleop2 extends LinearOpMode {
+public class BackupTeleop extends LinearOpMode {
 
     private enum OpState { //states our opmode can be in using subsystems
         INTAKING,
@@ -38,7 +38,6 @@ public class BackupTeleop2 extends LinearOpMode {
     Intake intake;
     Transfer transfer;
     Shooter shooter;
-    public static int velocity = 1000;
 
     //TELEOP MAIN LOOP
     @Override
@@ -106,8 +105,6 @@ public class BackupTeleop2 extends LinearOpMode {
             if(gamepad1.yWasPressed()){
                 shooter.idle();
             }
-            if (gamepad1.dpadUpWasPressed()){velocity += 50;}
-            if (gamepad1.dpadDownWasPressed()){velocity -= 50;}
 
 
 
@@ -180,20 +177,17 @@ public class BackupTeleop2 extends LinearOpMode {
 
             intake.update();
             transfer.update();
-            shooter.setTargetV(velocity);
+            shooter.setTargetV(ShooterConfig.velocity);
             shooter.update();
             drivetrain.update();
             //gate.update();
             telemetry.addData("Current state", state);
             telemetry.addData("CurrentV", shooter.getCurrentV());
             telemetry.addData("TargetV", shooter.getTargetV());
-            telemetry.addData("FlywheelPos", shooter.getCurrentFlyPos());
             telemetry.addData("shooter state", shooter.getStateName());
             telemetry.addData("flywheel power", shooter.getPower());
-            telemetry.addData("velocity", velocity);
+            telemetry.addData("shooterConfigV", ShooterConfig.velocity);
             dashboardTelemetry.update();
-
-
             telemetry.update();
 
         }
