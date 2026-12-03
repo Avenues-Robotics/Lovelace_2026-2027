@@ -127,7 +127,7 @@ public class Drivetrain{
 
 
       public void aim(){
-          rotationPower = aiming.getPower(robotPose.x(), robotPose.y());
+          rotationPower = aiming.getPower(robotPose);
           //calculations are run in aiming class
           BR.setPower(rotationPower);
           BL.setPower(-rotationPower);
@@ -148,7 +148,6 @@ public class Drivetrain{
         public void update(){
             follower.update();
             robotPose = follower.pose();
-            // Milnd wuz hear
         }
 
     }

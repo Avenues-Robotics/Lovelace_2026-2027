@@ -179,6 +179,7 @@ public class Teleop extends LinearOpMode {
             transfer.update();
             shooter.update();
             drivetrain.update();
+            drivetrain.telemetry(telemetry);
             //gate.update();
             telemetry.addData("Current state", state);
             telemetry.addData("drivestate",drivestate);
