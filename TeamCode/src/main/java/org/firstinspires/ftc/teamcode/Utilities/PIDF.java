@@ -29,12 +29,21 @@ public class PIDF {
         this.kF = kF;
     }
 
+    public void setTarget(double target){
+        this.target = target;
+        errorSum = 0;
+    }
+
+    public double getError(){
+        return error;
+    }
+
 
 
 
 
     public double getPower(double currentValue){
-        double error = target - currentValue;
+        error = target - currentValue;
         errorSum += error * timer.seconds();
         derivative = (error - lastError)/timer.seconds();
 
@@ -43,17 +52,14 @@ public class PIDF {
         double D =  derivative * kD;
         double F = kF;
 
-        double power = P + I + D + F;
+        power = P + I + D + F;
 
         lastError = error;
         timer.reset();
         return power;
     }
 
-    public void setTarget(double target){
-        this.target = target;
-        errorSum = 0;
-    }
+
 
 }
 /*

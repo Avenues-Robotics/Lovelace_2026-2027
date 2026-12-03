@@ -15,7 +15,7 @@ public class Shooter {
     }
     private LauncherState state;
     double currentV;
-    double targetV;
+    double targetV = 1450;
 
     //TODO: Figure out launcher calculations
     //targetV = calculations using odometry
@@ -27,10 +27,10 @@ public class Shooter {
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         flywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         flywheel.setDirection(DcMotorEx.Direction.REVERSE);
-        flywheel.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+//        flywheel.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        flywheel.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
         state = LauncherState.IDLE; //setting the state so it always starts idle when initialized
-        //shooterPIDF = new PIDF(SystemValues.shooter.P, SystemValues.shooter.I, SystemValues.shooter.D, SystemValues.shooter.F);
+        shooterPIDF = new PIDF(0.003, 0, 0, 0.00043000369);
 
     }
 
@@ -69,17 +69,19 @@ public class Shooter {
 
             case NORMAL:
                 //flywheel.setPower(shooterPIDF.getPower(currentV));
-                flywheel.setVelocity(targetV);
+                shooterPIDF.setTarget(targetV);
+                flywheel.setPower(shooterPIDF.getPower(flywheel.getVelocity()));
                 break;
 
             case REVERSE:
                 //flywheel.setPower(SystemValues.shooter.clearingSpeed);
-                flywheel.setVelocity(-1100); //FOR TESTING ON SAT
+                flywheel.setPower(-1); //FOR TESTING ON SAT
                 break;
             //TODO: determine clearing speed in testing
-
         }
-        currentV = flywheel.getVelocity();
+
+
+
     }
 
 }

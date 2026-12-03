@@ -1,16 +1,13 @@
 
 package org.firstinspires.ftc.teamcode.TeleOp;
 
-import com.acmerobotics.dashboard.FtcDashboard;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Hardware.Drivetrain2;
 import org.firstinspires.ftc.teamcode.Hardware.Intake;
 import org.firstinspires.ftc.teamcode.Hardware.Shooter;
-import org.firstinspires.ftc.teamcode.Hardware.ShooterConfig;
 import org.firstinspires.ftc.teamcode.Hardware.Transfer;
 
 
@@ -43,8 +40,6 @@ public class BackupTeleop extends LinearOpMode {
     @Override
     public void runOpMode() {//When we press initialize...
 
-        FtcDashboard dashboard = FtcDashboard.getInstance();
-        Telemetry dashboardTelemetry = dashboard.getTelemetry();
         drivetrain = new Drivetrain2(hardwareMap);
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
@@ -85,7 +80,7 @@ public class BackupTeleop extends LinearOpMode {
             }
 
 
-            if (gamepad1.xWasPressed()) { //firing
+            if (gamepad1.yWasPressed()) { //firing
                 if (state == OpState.FIRING){
                     state = OpState.IDLE;
                 }
@@ -99,12 +94,6 @@ public class BackupTeleop extends LinearOpMode {
                 state = OpState.IDLE;
             }
 
-            if(gamepad1.bWasPressed()){
-                shooter.normal();
-            }
-            if(gamepad1.yWasPressed()){
-                shooter.idle();
-            }
 
 
 
@@ -150,7 +139,7 @@ public class BackupTeleop extends LinearOpMode {
                 case IDLE:
                     intake.idle();
                     transfer.idle();
-                    //gate.close()
+                    shooter.normal();
                     break;
 
                 case CLEARING:
@@ -164,11 +153,12 @@ public class BackupTeleop extends LinearOpMode {
 
                 case INTAKING:
                     intake.in();
-                    //gate.close();
+                    shooter.normal();
                     break;
 
                 case FIRING:
                     transfer.in();
+                    shooter.normal();
                     //gate.open();
 
             }
@@ -177,7 +167,7 @@ public class BackupTeleop extends LinearOpMode {
 
             intake.update();
             transfer.update();
-            shooter.setTargetV(ShooterConfig.velocity);
+            //hshooter.setTargetV(1300);
             shooter.update();
             drivetrain.update();
             //gate.update();
@@ -186,8 +176,6 @@ public class BackupTeleop extends LinearOpMode {
             telemetry.addData("TargetV", shooter.getTargetV());
             telemetry.addData("shooter state", shooter.getStateName());
             telemetry.addData("flywheel power", shooter.getPower());
-            telemetry.addData("shooterConfigV", ShooterConfig.velocity);
-            dashboardTelemetry.update();
             telemetry.update();
 
         }

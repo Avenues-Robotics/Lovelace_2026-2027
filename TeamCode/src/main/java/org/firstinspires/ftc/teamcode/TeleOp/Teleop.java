@@ -8,11 +8,17 @@ import org.firstinspires.ftc.teamcode.Hardware.Drivetrain;
 import org.firstinspires.ftc.teamcode.Hardware.Intake;
 import org.firstinspires.ftc.teamcode.Hardware.Shooter;
 import org.firstinspires.ftc.teamcode.Hardware.Transfer;
+import org.firstinspires.ftc.teamcode.Utilities.Aiming;
 import org.firstinspires.ftc.teamcode.Utilities.OpModeStorage;
 import com.pedropathing.math.Pose;
 
+import org.firstinspires.ftc.teamcode.logger.java.Configurable;
+import org.firstinspires.ftc.teamcode.logger.java.LoggerTelemetry;
+
+
 
 @TeleOp
+@Configurable
 public class Teleop extends LinearOpMode {
 
     private enum OpState { //states our opmode can be in using subsystems
@@ -45,8 +51,10 @@ public class Teleop extends LinearOpMode {
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
         transfer = new Transfer(hardwareMap);
+        LoggerTelemetry telemetry = new LoggerTelemetry(this);
 
-        //drivetrain.setPose(OpModeStorage.autonomousEndPose);   // carry over from auto
+
+        drivetrain.setPose(OpModeStorage.autonomousEndPose);   // carry over from auto
 
 
 
@@ -56,12 +64,10 @@ public class Teleop extends LinearOpMode {
 
 
             //TODO: ensure joysticks override aiming mechanism in testing
-            if (gamepad1.leftTriggerWasPressed()) { //aiming button
-                if (drivestate == OpDriveState.MANUAL) {
-                    drivestate = OpDriveState.AIMING;
-                } else {
-                    drivestate = OpDriveState.MANUAL;
-                }
+            if (gamepad1.left_trigger > 0.1) { //aiming button
+                drivestate = OpDriveState.AIMING;
+            } else {
+                drivestate = OpDriveState.MANUAL;
             }
 
             //other subsystem controls
@@ -90,11 +96,13 @@ public class Teleop extends LinearOpMode {
                 }
             }
 
-
-            if (gamepad1.a) { //all subsystems off except flywheel
+/*
+            if (gamepad1.a) {
                 state = OpState.IDLE;
             }
 
+
+ */
 
 
 
@@ -132,35 +140,34 @@ public class Teleop extends LinearOpMode {
                     drivetrain.drive(gamepad1.left_stick_x, gamepad1.left_stick_y, gamepad1.right_stick_x);
                     break;
                 case AIMING:
-                    //drivetrain.aim();
+                    drivetrain.aim();
                     break;
             }
             switch (state) {
                 case IDLE:
                     intake.idle();
                     transfer.idle();
-                    shooter.idle();
+                    shooter.normal();
                     //gate.close()
                     break;
 
                 case CLEARING:
                     intake.out();
                     transfer.out();
-                    //shooter.reverse();
+                    shooter.reverse();
                     //gate.open
                     break;
 
 
                 case INTAKING:
                     intake.in();
-                    //transfer.in();
-                    //shooter.normal(); //TODO: switch to normal when done w sat testing
-                    //gate.close();
+                    transfer.idle();
+                    shooter.normal();
                     break;
 
                 case FIRING:
                     intake.in();
-                    transfer.in(); // ezra likes kiwis
+                    transfer.in();
                     shooter.normal();
                     //gate.open();
 
@@ -174,6 +181,8 @@ public class Teleop extends LinearOpMode {
             drivetrain.update();
             //gate.update();
             telemetry.addData("Current state", state);
+            telemetry.addData("drivestate",drivestate);
+            drivetrain.aiming.telemetry(telemetry);
             telemetry.update();
         }
     }

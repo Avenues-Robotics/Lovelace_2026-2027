@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.Utilities.Aiming;
+import org.firstinspires.ftc.teamcode.logger.java.LoggerTelemetry;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class Drivetrain{
@@ -31,7 +32,7 @@ public class Drivetrain{
 
     Follower follower;
     Pose robotPose;
-   private Aiming aiming;
+    public Aiming aiming;
 
 
 
@@ -45,10 +46,10 @@ public class Drivetrain{
             FR = hardwareMap.get(DcMotor.class, "FR");
 
             //motor settings
-            FL.setDirection(DcMotorSimple.Direction.REVERSE);
-            BL.setDirection(DcMotorSimple.Direction.REVERSE);
-            FR.setDirection(DcMotorSimple.Direction.REVERSE);
-            BR.setDirection(DcMotorSimple.Direction.REVERSE);
+            FL.setDirection(DcMotorSimple.Direction.FORWARD);
+            BL.setDirection(DcMotorSimple.Direction.FORWARD);
+            FR.setDirection(DcMotorSimple.Direction.FORWARD);
+            BR.setDirection(DcMotorSimple.Direction.FORWARD);
 
 
             BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -56,10 +57,10 @@ public class Drivetrain{
             BL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             FL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-            //follower = Constants.create(hardwareMap);
+            follower = Constants.create(hardwareMap);
 
-           // aiming = new Aiming();
-            //robotPose = follower.pose();
+            aiming = new Aiming();
+            robotPose = follower.pose();
 
 
 
@@ -68,23 +69,23 @@ public class Drivetrain{
         //Drive method does the calculations for what power to set to the motors using joystick
         //input
 
-        public void drive(double left_stick_x, double left_stick_y, double right_stick_x) {
+    public void drive(double left_stick_x, double left_stick_y, double right_stick_x) {
 
-            //TeleOp drivetrain/movement calculations using joystick controls
-            r = Math.hypot(-left_stick_y, left_stick_x);
-            double robotAngle = Math.atan2(-left_stick_y, left_stick_x) - Math.PI / 4;
-            double rightX = -right_stick_x;
-            final double v4 = r * Math.cos(robotAngle) + rightX;
-            final double v3 = r * Math.sin(robotAngle) - rightX; //might have to change based on which ones
-            final double v2 = r * Math.sin(robotAngle) + rightX; //were forward/backward last year, which was fr
-            final double v1 = r * Math.cos(robotAngle) - rightX;
+        //TeleOp drivetrain/movement calculations using joystick controls
+        r = Math.hypot(-left_stick_y, left_stick_x);
+        double robotAngle = Math.atan2(-left_stick_y, left_stick_x) - Math.PI / 4;
+        double rightX = -right_stick_x;
+        final double v4 = r * Math.cos(robotAngle) + rightX;
+        final double v3 = r * Math.sin(robotAngle) - rightX; //might have to change based on which ones
+        final double v2 = r * Math.sin(robotAngle) + rightX; //were forward/backward last year, which was fr
+        final double v1 = r * Math.cos(robotAngle) - rightX;
 
-            BR.setPower(Range.clip(-v4, -1D, 1D));
-            BL.setPower(Range.clip(-v3, -1D, 1D));
-            FR.setPower(Range.clip(-v2, -1D, 1D));
-            FL.setPower(Range.clip(-v1, -1D, 1D));
+        BR.setPower(Range.clip(-v4, -1D, 1D));
+        BL.setPower(Range.clip(-v3, -1D, 1D));
+        FR.setPower(Range.clip(-v2, -1D, 1D));
+        FL.setPower(Range.clip(-v1, -1D, 1D));
 
-        }
+    }
 
 //INDIVIDUAL WHEEL TESTING IF NEEDED
         /*
@@ -126,7 +127,7 @@ public class Drivetrain{
 
 
       public void aim(){
-          //rotationPower = aiming.getPower(robotPose.x(), robotPose.y());
+          rotationPower = aiming.getPower(robotPose.x(), robotPose.y());
           //calculations are run in aiming class
           BR.setPower(rotationPower);
           BL.setPower(-rotationPower);
@@ -136,7 +137,12 @@ public class Drivetrain{
 
 
 
+        public void telemetry(LoggerTelemetry telemetry){
+            telemetry.addData(
+                    "current x", follower.pose().x() +
+                    "Current y " + follower.pose().y() + "heading", follower.pose().heading());
 
+        }
 
 
         public void update(){
