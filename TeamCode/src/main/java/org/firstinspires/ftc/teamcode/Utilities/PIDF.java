@@ -38,6 +38,12 @@ public class PIDF {
         return error;
     }
 
+    public void reset() {
+        errorSum = 0;
+        lastError = 0;
+        timer.reset();
+    }
+
 
 
 

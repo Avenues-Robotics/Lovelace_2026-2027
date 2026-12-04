@@ -43,10 +43,14 @@ public class Aiming {
     }
 
 
-    public double getPower(Pose robotPose) {
-        //Get the robot's current pose from odometry
 
-        //TODO: Define goal's position dependent on current pos
+    public double getPower(Pose robotPose) {
+
+        aimingPID.kP = kP;
+        aimingPID.kI = kI;
+        aimingPID.kD = kD;
+        aimingPID.kF = kF;
+
         if (robotPose.y() < 70){ //for red
             targetX = 0;
             targetY = 0;

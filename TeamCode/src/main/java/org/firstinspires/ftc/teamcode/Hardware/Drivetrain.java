@@ -38,36 +38,34 @@ public class Drivetrain{
 
 
 
+
+
     public Drivetrain(HardwareMap hardwareMap){
-            //Mapping motor variables to configured motors
-            BR = hardwareMap.get(DcMotor.class, "BR");
-            BL = hardwareMap.get(DcMotor.class, "BL");
-            FL = hardwareMap.get(DcMotor.class, "FL");
-            FR = hardwareMap.get(DcMotor.class, "FR");
+        //Mapping motor variables to configured motors
+        BR = hardwareMap.get(DcMotor.class, "BR");
+        BL = hardwareMap.get(DcMotor.class, "BL");
+        FL = hardwareMap.get(DcMotor.class, "FL");
+        FR = hardwareMap.get(DcMotor.class, "FR");
 
-            //motor settings
-            FL.setDirection(DcMotorSimple.Direction.FORWARD);
-            BL.setDirection(DcMotorSimple.Direction.FORWARD);
-            FR.setDirection(DcMotorSimple.Direction.FORWARD);
-            BR.setDirection(DcMotorSimple.Direction.FORWARD);
+        BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        FR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        BL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        FL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        follower = Constants.create(hardwareMap);
+        //motor settings
+        FL.setDirection(DcMotorSimple.Direction.REVERSE);
+        BL.setDirection(DcMotorSimple.Direction.REVERSE);
+        FR.setDirection(DcMotorSimple.Direction.REVERSE);
+        BR.setDirection(DcMotorSimple.Direction.REVERSE);
 
-            BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-            FR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-            BL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-            FL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-            follower = Constants.create(hardwareMap);
-
-            aiming = new Aiming();
-            robotPose = follower.pose();
-
-
+        aiming = new Aiming();
+        robotPose = follower.pose();
 
     }
 
-        //Drive method does the calculations for what power to set to the motors using joystick
-        //input
+    //Drive method does the calculations for what power to set to the motors using joystick
+    //input
 
     public void drive(double left_stick_x, double left_stick_y, double right_stick_x) {
 
@@ -84,6 +82,8 @@ public class Drivetrain{
         BL.setPower(Range.clip(-v3, -1D, 1D));
         FR.setPower(Range.clip(-v2, -1D, 1D));
         FL.setPower(Range.clip(-v1, -1D, 1D));
+
+
 
     }
 
