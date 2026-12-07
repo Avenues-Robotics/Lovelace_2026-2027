@@ -133,7 +133,14 @@ public final class ConfigRegistry {
         if (cachedClasses != null) return cachedClasses;
 
         List<Class<?>> found = new ArrayList<>();
-        ClassLoader loader = context.getClassLoader();
+        // Use the loader that loaded the logger, not context.getClassLoader(). Libraries such as
+        // Sinister/Sloth (pulled in by com.pedropathing:tuning) load TeamCode a second time in their
+        // own class loader and run OpModes from that copy. Each copy has its own static fields, so
+        // edits must go to the copy the OpModes use. The logger lives in TeamCode too, so its own
+        // loader is always that one (and is the app's loader when no such library is present).
+        ClassLoader loader = ConfigRegistry.class.getClassLoader();
+        if (loader == null) loader = context.getClassLoader();
+        RobotLog.ii(TAG, "Scanning for @Configurable classes with %s", loader);
         DexFile dex = null;
         try {
             //noinspection deprecation

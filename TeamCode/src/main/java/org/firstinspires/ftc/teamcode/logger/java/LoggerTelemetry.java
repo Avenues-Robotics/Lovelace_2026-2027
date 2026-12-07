@@ -28,23 +28,23 @@ import java.util.Map;
  * </br>
  * Graph values collected with {@link #addGraph} are written as one row, stamped with the
  * time, on each {@link #update()}. Time is in seconds and starts at 0 on the first row
- * written (see {@link #resetGraphTime()}). The log file is only created once there is
+ * written (see {@link #resetGraphTime()}). The graph file is only created once there is
  * something to graph, so OpModes that never call addGraph don't leave empty runs behind.
  * The file is closed automatically when the OpMode stops.
  */
 public class LoggerTelemetry implements Telemetry, AutoCloseable {
     private final Telemetry base;
     private final Context context;
-    private final String logName;
+    private final String graphName;
 
     /** Values added since the last update(), in the order first added. */
     private final Map<String, Double> pending = new LinkedHashMap<>();
-    private LogWriter writer = null;
+    private GraphWriter writer = null;
     private boolean writerFailed = false;
     private long startNanos = -1;
 
     /**
-     * Wraps the OpMode's telemetry and logs to a folder named after the OpMode class.
+     * Wraps the OpMode's telemetry and graphs to a folder named after the OpMode class.
      * Call it from {@code runOpMode()} / {@code init()}, once hardwareMap is available.
      */
     public LoggerTelemetry(OpMode opMode) {
@@ -52,12 +52,12 @@ public class LoggerTelemetry implements Telemetry, AutoCloseable {
     }
 
     /**
-     * Wraps any Telemetry (e.g. FTC Dashboard's MultipleTelemetry) and logs to {@code logName}.
+     * Wraps any Telemetry (e.g. FTC Dashboard's MultipleTelemetry) and graphs to {@code graphName}.
      */
-    public LoggerTelemetry(Telemetry base, Context context, String logName) {
+    public LoggerTelemetry(Telemetry base, Context context, String graphName) {
         this.base = base;
         this.context = context;
-        this.logName = logName;
+        this.graphName = graphName;
         OpModeControl.closeOnStop(this);
     }
 
@@ -101,7 +101,7 @@ public class LoggerTelemetry implements Telemetry, AutoCloseable {
         startNanos = -1;
     }
 
-    /** True unless the log file could not be created. */
+    /** True unless the graph file could not be created. */
     public synchronized boolean isGraphReady() {
         return !writerFailed;
     }
@@ -113,10 +113,10 @@ public class LoggerTelemetry implements Telemetry, AutoCloseable {
             return;
         }
         if (writer == null) {
-            writer = new LogWriter(context, logName);
+            writer = new GraphWriter(context, graphName);
             if (!writer.isReady()) {
                 writerFailed = true;
-                base.log().add("Graph logger failed to start: " + writer.getInitError());
+                base.log().add("Graph writer failed to start: " + writer.getInitError());
                 pending.clear();
                 return;
             }
@@ -135,7 +135,7 @@ public class LoggerTelemetry implements Telemetry, AutoCloseable {
         pending.clear();
     }
 
-    /** Closes the log file. Called automatically when the OpMode stops. */
+    /** Closes the graph file. Called automatically when the OpMode stops. */
     @Override
     public synchronized void close() {
         pending.clear();
