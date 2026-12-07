@@ -51,12 +51,6 @@ public final class Server {
                     new ApiHandler(context, ApiHandler.Route.RENAME));
             manager.register("/logger/api/delete",
                     new ApiHandler(context, ApiHandler.Route.DELETE));
-            manager.register("/logger/api/datalogs",
-                    new ApiHandler(context, ApiHandler.Route.DATALOGS));
-            manager.register("/logger/api/datalog/download",
-                    new ApiHandler(context, ApiHandler.Route.DATALOG_DOWNLOAD));
-            manager.register("/logger/api/datalog/delete",
-                    new ApiHandler(context, ApiHandler.Route.DATALOG_DELETE));
             manager.register("/logger/api/config",
                     new ApiHandler(context, ApiHandler.Route.CONFIG));
             manager.register("/logger/api/setconfig",

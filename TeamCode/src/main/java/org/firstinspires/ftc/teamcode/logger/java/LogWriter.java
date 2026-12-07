@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
- * JSON Lines graph writer (one file per run, plotted by the web UI).
+ * JSON Lines logger.
  *
  * Creates a run file:
  *   <external files>/ftc-logger/<OpMode>/<RunNumber>.jsonl
@@ -24,7 +24,7 @@ import java.util.Locale;
  * The first line may contain:
  *   {"tUnit": "s" | "ms" | "ns"}
  */
-public final class GraphWriter implements AutoCloseable {
+public final class LogWriter implements AutoCloseable {
 
     private final BufferedWriter writer;
     private final File runFile;
@@ -32,12 +32,12 @@ public final class GraphWriter implements AutoCloseable {
     private String tUnit;
 
     /**
-     * Creates a new graph writer for the given OpMode.
+     * Creates a new logger for the given OpMode.
      *
      * @param context Android context used to resolve external files directory. Use`hardwareMap.appContext`
-     * @param opModeName OpMode name, graph files are grouped by OpMode.
+     * @param opModeName OpMode name, log files are grouped by OpMode.
      */
-    public GraphWriter(Context context, String opModeName) {
+    public LogWriter(Context context, String opModeName) {
         BufferedWriter tmpWriter = null;
         File tmpRunFile = null;
         String error = null;
@@ -51,7 +51,6 @@ public final class GraphWriter implements AutoCloseable {
         writer = tmpWriter;
         runFile = tmpRunFile;
         initError = error;
-        if (writer != null) OpModeControl.noteGraphFileOpened(runFile);
     }
 
     /**

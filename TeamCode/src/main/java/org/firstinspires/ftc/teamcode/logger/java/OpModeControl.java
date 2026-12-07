@@ -36,20 +36,20 @@ public final class OpModeControl {
 
     private static volatile OpModeManagerImpl manager = null;
     private static volatile boolean started = false;
-    /** The most recent user OpMode (in INIT, running, or the last one to stop). Null until one INITs. */
-    private static volatile UserRun lastUserRun = null;
-    /** Numbers each user OpMode INIT (only touched on the event loop thread, in onOpModePreInit). */
-    private static int initCount = 0;
-    /** The user OpMode from INIT until it stops (null otherwise), e.g. to name Datalogger files. */
-    private static volatile OpMode activeUserOpMode = null;
+    /** Simple class name of the most recent user OpMode (matches its log folder). */
+    private static volatile String lastOpModeClass = "";
+    /** Wall-clock time of the most recent user OpMode INIT (0 = none yet). */
+    private static volatile long lastInitMillis = 0;
     private static volatile Context appContext = null;
     /** Reads the most recent user OpMode's telemetry (null until one INITs). */
     private static volatile TelemetryReader telemetryReader = null;
+    /** Files modified this long before INIT still count, to absorb clock/mtime granularity. */
+    private static final long LIVE_RUN_SLACK_MS = 1000;
     /** Battery voltage is re-read at most this often, however fast the UI polls. */
     private static final long VOLTAGE_CACHE_MS = 1000;
     private static volatile double cachedVoltage = Double.NaN;
     private static volatile long cachedVoltageMillis = 0;
-    /** Closed (and forgotten) when the current OpMode stops, e.g. LoggerTelemetry's graph file or a Datalogger's file. */
+    /** Closed (and forgotten) when the current OpMode stops, e.g. LoggerTelemetry's log file. */
     private static final List<AutoCloseable> CLOSE_ON_STOP = new CopyOnWriteArrayList<>();
 
     private static final OpModeManagerNotifier.Notifications LISTENER =
@@ -58,12 +58,10 @@ public final class OpModeControl {
                 public void onOpModePreInit(OpMode opMode) {
                     started = false;
                     if (opMode != null && isUserOpMode(opMode)) {
-                        lastUserRun = new UserRun(++initCount, opMode);
+                        lastOpModeClass = opMode.getClass().getSimpleName();
+                        lastInitMillis = System.currentTimeMillis();
                         // Capture the SDK's telemetry now, before the OpMode can replace the field.
                         telemetryReader = TelemetryReader.of(opMode.telemetry);
-                        activeUserOpMode = opMode;
-                    } else {
-                        activeUserOpMode = null;
                     }
                 }
 
@@ -79,24 +77,8 @@ public final class OpModeControl {
                         try { c.close(); } catch (Exception e) { RobotLog.ee(TAG, e, "close on stop failed"); }
                     }
                     CLOSE_ON_STOP.clear();
-                    if (activeUserOpMode == opMode) activeUserOpMode = null;
                 }
             };
-
-    /** A user OpMode's INIT: its class (= its graph folder) and the graph file it opened. */
-    private static final class UserRun {
-        final int initSeq;
-        final OpMode opMode;
-        final String className;
-        /** Set by GraphWriter when this OpMode opens its graph file; null until then. */
-        volatile File graphFile = null;
-
-        UserRun(int initSeq, OpMode opMode) {
-            this.initSeq = initSeq;
-            this.opMode = opMode;
-            this.className = opMode.getClass().getSimpleName();
-        }
-    }
 
     private OpModeControl() { }
 
@@ -138,14 +120,9 @@ public final class OpModeControl {
      *   "liveOpMode": "LogFolder", "liveRun": "0007", "batteryVoltage": 12.84,
      *   "telemetrySeq": "1a2b3c", "telemetry": { "lines": [...], "log": [...] } }
      *
-     * initSeq, lastClass and liveOpMode/liveRun describe one user OpMode: the one in INIT or
-     * running, or else the last one to stop. initSeq numbers its INIT (so the UI can tell two
-     * INITs apart), lastClass is its class, and liveOpMode/liveRun name the graph file it opened
-     * (omitted until it opens one), so the UI can plot it live.
-     *
-     * The SDK makes a new OpMode active (its name and instance) before it resets the hardware
-     * and calls onOpModePreInit. Until that call, that OpMode isn't known here: initSeq and the
-     * live run are omitted and lastClass is "", never the previous OpMode's.
+     * liveOpMode/liveRun name the log file written by the most recent OpMode (the newest
+     * .jsonl modified since its INIT), so the UI can plot it live. They are omitted until
+     * that OpMode creates a LogWriter.
      *
      * batteryVoltage is omitted when no voltage sensor (Control/Expansion Hub) can be read.
      *
@@ -156,22 +133,17 @@ public final class OpModeControl {
         if (m == null) {
             return new JSONObject().put("ready", false).put("state", "unavailable").put("active", "");
         }
-        // One read of the active instance decides both idle and which OpMode is current.
-        OpMode activeOpMode = m.getActiveOpMode();
         String name = m.getActiveOpModeName();
-        boolean idle = activeOpMode == null || activeOpMode instanceof OpModeManagerImpl.DefaultOpMode;
+        boolean idle = isIdle(name);
         String state = idle ? "stopped" : (started ? "running" : "init");
-        UserRun run = lastUserRun;
-        boolean current = run != null && (idle || run.opMode == activeOpMode);
         JSONObject out = new JSONObject()
                 .put("ready", true)
                 .put("state", state)
-                .put("active", idle || isIdle(name) ? "" : name)
-                .put("lastClass", current ? run.className : "");
-        if (current) out.put("initSeq", run.initSeq);
+                .put("active", idle ? "" : name)
+                .put("lastClass", lastOpModeClass);
         double volts = batteryVoltage(m);
         if (!Double.isNaN(volts)) out.put("batteryVoltage", Math.round(volts * 100) / 100.0);
-        File live = current ? run.graphFile : null;
+        File live = findLiveRunFile();
         if (live != null) {
             String file = live.getName();
             out.put("liveOpMode", live.getParentFile().getName())
@@ -222,12 +194,7 @@ public final class OpModeControl {
         return new JSONObject().put("ok", true);
     }
 
-    /** The user OpMode in INIT or running, or null (no OpMode, or the SDK's idle one). */
-    static OpMode activeUserOpMode() {
-        return activeUserOpMode;
-    }
-
-    /** Closes {@code c} when the running OpMode stops (used to close graph and log files). */
+    /** Closes {@code c} when the running OpMode stops (used to close log files). */
     static void closeOnStop(AutoCloseable c) {
         if (c != null) CLOSE_ON_STOP.add(c);
     }
@@ -266,13 +233,28 @@ public final class OpModeControl {
         return m;
     }
 
-    /**
-     * Called by GraphWriter when it opens a run file. Opened by the active user OpMode, it is that
-     * OpMode's live graph (the newest one, if it opens several).
-     */
-    static void noteGraphFileOpened(File runFile) {
-        UserRun run = lastUserRun;
-        if (runFile != null && run != null && run.opMode == activeUserOpMode) run.graphFile = runFile;
+    /** Newest run file (in any OpMode folder) modified since the last INIT, or null. */
+    private static File findLiveRunFile() {
+        Context ctx = appContext;
+        long since = lastInitMillis;
+        if (ctx == null || since == 0) return null;
+        File[] opDirs = FileSystemUtilities.getRootDir(ctx).listFiles();
+        if (opDirs == null) return null;
+
+        File best = null;
+        long cutoff = since - LIVE_RUN_SLACK_MS;
+        for (File dir : opDirs) {
+            if (!dir.isDirectory()) continue;
+            File[] runs = dir.listFiles();
+            if (runs == null) continue;
+            for (File f : runs) {
+                if (!f.isFile() || !f.getName().endsWith(".jsonl")) continue;
+                long modified = f.lastModified();
+                if (modified < cutoff) continue;
+                if (best == null || modified > best.lastModified()) best = f;
+            }
+        }
+        return best;
     }
 
     private static boolean isIdle(String activeName) {

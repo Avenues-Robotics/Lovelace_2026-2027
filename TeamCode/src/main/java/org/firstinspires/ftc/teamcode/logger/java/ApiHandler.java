@@ -20,11 +20,10 @@ import java.util.Map;
 import fi.iki.elonen.NanoHTTPD;
 
 /**
- * API handler for graph runs, datalog files, configurables and OpMode control.
+ * API handler for retrieving log files.
  *
  * Filesystem layout:
- *   <external files>/ftc-logger/<OpMode>/<RunNumber>.jsonl   graph runs (GraphWriter / LoggerTelemetry)
- *   /sdcard/FIRST/Datalogs/<name>.csv                       datalogs (Datalogger)
+ *   <external files>/ftc-logger/<OpMode>/<RunNumber>.jsonl
  *
  * Endpoints:
  *   GET /logger/api/opmodes
@@ -34,9 +33,6 @@ import fi.iki.elonen.NanoHTTPD;
  *   GET /logger/api/fs
  *   GET /logger/api/rename?opMode=NAME&run=RUN&suffix=SUFFIX
  *   GET /logger/api/delete?opMode=NAME&run=RUN
- *   GET /logger/api/datalogs
- *   GET /logger/api/datalog/download?file=NAME
- *   GET /logger/api/datalog/delete?file=NAME
  *   GET /logger/api/config
  *   GET /logger/api/setconfig?class=FULL_CLASS_NAME&field=FIELD&value=VALUE
  *   GET /logger/api/setconfig?class=FULL_CLASS_NAME&field=FIELD&reset=1   (back to the value in the code)
@@ -50,7 +46,6 @@ public final class ApiHandler implements WebHandler {
 
     public enum Route {
         OPMODES, RUNS, RUN_META, DATA, FS, RENAME, DELETE, CONFIG, SET_CONFIG,
-        DATALOGS, DATALOG_DOWNLOAD, DATALOG_DELETE,
         CONTROL_OPMODES, CONTROL_STATE, CONTROL_INIT, CONTROL_START, CONTROL_STOP
     }
 
@@ -93,12 +88,6 @@ public final class ApiHandler implements WebHandler {
                     return okJson(deleteJson(
                             getFirstQuery(session, "opMode"),
                             getFirstQuery(session, "run")));
-                case DATALOGS:
-                    return okJson(datalogsJson());
-                case DATALOG_DOWNLOAD:
-                    return datalogDownload(getFirstQuery(session, "file"));
-                case DATALOG_DELETE:
-                    return okJson(datalogDeleteJson(getFirstQuery(session, "file")));
                 case CONFIG:
                     return okJson(ConfigRegistry.listJson(context));
                 case SET_CONFIG:
@@ -424,69 +413,6 @@ public final class ApiHandler implements WebHandler {
         else if (offset == 0) out.put("tUnit", "s");
         if (reset) out.put("reset", true);
         return out;
-    }
-
-    // ---- datalogs ----
-
-    /** Datalog files are listed by these extensions (.txt: the FTC sample's OnBot Java version). */
-    private static boolean isDatalogName(String name) {
-        String lower = name.toLowerCase(java.util.Locale.US);
-        return lower.endsWith(".csv") || lower.endsWith(".txt");
-    }
-
-    /**
-     * Lists datalog files, newest first:
-     * { "dir": "/sdcard/FIRST/Datalogs", "files": [ {"name", "bytes", "modified"}, ... ] }
-     */
-    private JSONObject datalogsJson() throws JSONException {
-        File dir = FileSystemUtilities.getDatalogDir();
-        JSONArray files = new JSONArray();
-        File[] children = dir.listFiles();
-        if (children != null) {
-            Arrays.sort(children, (a, b) -> {
-                int byTime = Long.compare(b.lastModified(), a.lastModified());
-                return byTime != 0 ? byTime : a.getName().compareToIgnoreCase(b.getName());
-            });
-            for (File f : children) {
-                if (!f.isFile() || !isDatalogName(f.getName())) continue;
-                files.put(new JSONObject()
-                        .put("name", f.getName())
-                        .put("bytes", f.length())
-                        .put("modified", f.lastModified()));
-            }
-        }
-        return new JSONObject().put("dir", dir.getAbsolutePath()).put("files", files);
-    }
-
-    /** Sends a datalog file as a download. */
-    private NanoHTTPD.Response datalogDownload(String name) throws Exception {
-        File f = resolveDatalogFile(name);
-        if (!f.isFile()) throw new IllegalArgumentException("Datalog not found: " + name);
-        // Snapshot the length: a file that is still being written is sent as it is right now.
-        long length = f.length();
-        String mime = f.getName().toLowerCase(java.util.Locale.US).endsWith(".csv")
-                ? "text/csv; charset=utf-8" : "text/plain; charset=utf-8";
-        NanoHTTPD.Response r = NanoHTTPD.newFixedLengthResponse(
-                NanoHTTPD.Response.Status.OK, mime, new java.io.FileInputStream(f), length);
-        r.addHeader("Content-Disposition", "attachment; filename=\"" + f.getName().replace("\"", "") + "\"");
-        r.addHeader("Cache-Control", "no-store");
-        return r;
-    }
-
-    /** Deletes one datalog file. */
-    private JSONObject datalogDeleteJson(String name) throws JSONException {
-        File f = resolveDatalogFile(name);
-        if (!f.isFile()) throw new IllegalArgumentException("Datalog not found: " + name);
-        return new JSONObject().put("ok", f.delete()).put("file", f.getName());
-    }
-
-    /** Resolves a plain datalog file name (no folders) inside the datalog folder. */
-    private static File resolveDatalogFile(String name) {
-        requireNonEmpty(name, "Missing query param: file");
-        if (!isSafeName(name) || name.startsWith(".") || !isDatalogName(name)) {
-            throw new IllegalArgumentException("Invalid datalog file name");
-        }
-        return new File(FileSystemUtilities.getDatalogDir(), name);
     }
 
     // ---- helpers ----
